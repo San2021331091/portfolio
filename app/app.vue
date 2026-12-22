@@ -13,11 +13,11 @@ function enterSite() {
 
 onMounted(() => {
   if (!showWelcome.value) return
-  // Give the opening animation time to play (rocket launch + typing),
+  // Give the opening animation time to play (Santosh typing at his PC),
   // but skip it entirely for reduced-motion users. Tapping anywhere
   // on the opening screen also enters the site immediately.
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  timer = setTimeout(enterSite, reduced ? 0 : 4600)
+  timer = setTimeout(enterSite, reduced ? 0 : 5200)
 })
 onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
 </script>

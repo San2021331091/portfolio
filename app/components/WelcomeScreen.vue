@@ -1,17 +1,15 @@
 <template>
-  <!-- Opening screen: a short cinematic intro (rocket launch + Santosh
-       coding live + counter), then a curtain lift into the homepage.
-       The homepage itself is unchanged. -->
+  <!-- Opening screen: Santosh alive at his PC, typing (looping
+       animation), with a counter, then a curtain lift into the
+       homepage, which stays exactly as it was. -->
   <main
     ref="screen"
     class="welcome-screen"
     aria-label="Santosh Saha portfolio introduction"
   >
-    <canvas ref="canvas" class="welcome-canvas" aria-hidden="true" />
     <div class="screen-grain" aria-hidden="true" />
     <div class="orb orb-one" aria-hidden="true" />
     <div class="orb orb-two" aria-hidden="true" />
-    <div class="orbit-ring" aria-hidden="true" />
 
     <header class="screen-header">
       <span class="availability">
@@ -29,11 +27,11 @@
           <span class="line-mask"><span class="line line-2"><em>in motion.</em></span></span>
         </h1>
 
-        <!-- Animated scene: Santosh at work, live-coding laptop -->
-        <div class="work-scene" aria-label="Santosh Saha working on a laptop">
+        <!-- Living scene: Santosh typing on his PC (looping animation) -->
+        <div class="work-scene" aria-label="Santosh Saha typing on a PC">
           <div class="work-scene-inner">
             <img
-              src="https://i.postimg.cc/wjFVvKSM/img.jpg"
+              src="https://i.postimg.cc/FsnJVzpP/santosh-typing.webp"
               alt=""
               class="work-photo"
               fetchpriority="high"
@@ -44,19 +42,6 @@
               <span class="live-dot" /> Coding live
               <span class="typing-dots"><i /><i /><i /></span>
             </span>
-            <div class="laptop" aria-hidden="true">
-              <div class="laptop-screen">
-                <div class="laptop-bar"><i /><i /><i /></div>
-                <div class="code-lines">
-                  <span class="code-line code-1" />
-                  <span class="code-line code-2" />
-                  <span class="code-line code-3" />
-                  <span class="code-line code-4" />
-                </div>
-                <span class="code-cursor" />
-              </div>
-              <div class="laptop-base" />
-            </div>
             <p class="work-caption">
               <strong>Santosh Saha</strong>
               <span>Developer &amp; creative thinker</span>
@@ -77,14 +62,6 @@
       </div>
     </section>
 
-    <div class="hero-chip chip-apps" aria-hidden="true">
-      <span class="chip-dot dot-sky" />
-      <span><strong>Mobile Apps</strong><small>Flutter · React Native</small></span>
-    </div>
-    <div class="hero-chip chip-ai" aria-hidden="true">
-      <span class="chip-dot dot-fuchsia" />
-      <span><strong>AI Products</strong><small>ML · LLM · RAG</small></span>
-    </div>
 
     <footer class="screen-footer">
       <span class="footer-label">Designing &amp; building for the web</span>
@@ -108,277 +85,49 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import * as THREE from 'three'
 
-const canvas = ref<HTMLCanvasElement | null>(null)
 const screen = ref<HTMLElement | null>(null)
 const counter = ref(0)
 
 const statusText = computed(() => {
   if (counter.value < 30) return 'Loading universe'
   if (counter.value < 58) return 'Compiling ideas'
-  if (counter.value < 85) return 'Launching rocket'
+  if (counter.value < 85) return 'Warming up the keyboard'
   return 'Entering orbit'
 })
 
-let renderer: THREE.WebGLRenderer | null = null
-let resizeObserver: ResizeObserver | null = null
-let animationFrame = 0
 let counterTimer: ReturnType<typeof setInterval> | null = null
 let onPointerMove: ((event: PointerEvent) => void) | null = null
 
 onMounted(() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // Preloader counter, synced with the ~4.6s opening sequence in app.vue.
+  // Preloader counter, synced with the ~5.2s opening sequence in app.vue.
   if (reducedMotion) {
     counter.value = 100
   }
   else {
     const started = performance.now()
     counterTimer = setInterval(() => {
-      const t = Math.min(1, (performance.now() - started) / 4300)
+      const t = Math.min(1, (performance.now() - started) / 4900)
       counter.value = Math.round((1 - Math.pow(1 - t, 2)) * 100)
       if (t >= 1 && counterTimer) clearInterval(counterTimer)
     }, 40)
   }
 
-  const element = canvas.value
-  if (!element) return
-
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas: element,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'low-power',
-    })
-  }
-  catch {
-    return
-  }
-
-  const scene = new THREE.Scene()
-  const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100)
-  camera.position.z = 20
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6))
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-
-  scene.add(new THREE.HemisphereLight(0xb6c3ff, 0x0d1124, 2.1))
-  const keyLight = new THREE.DirectionalLight(0x9d8cff, 3.5)
-  keyLight.position.set(-3, 5, 8)
-  scene.add(keyLight)
-
-  const stars = new THREE.Points(
-    new THREE.BufferGeometry(),
-    new THREE.PointsMaterial({
-      color: 0xcfe2ff,
-      size: 0.035,
-      transparent: true,
-      opacity: 0.85,
-    }),
-  )
-  scene.add(stars)
-
-  const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(2.7, 48, 32),
-    new THREE.MeshStandardMaterial({ color: 0x1d2a4d, roughness: 0.82, metalness: 0.12 }),
-  )
-  earth.position.set(1.4, -6.7, -2)
-  scene.add(earth)
-
-  const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(2.78, 48, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0x8a8dff, transparent: true, opacity: 0.18, side: THREE.BackSide,
-    }),
-  )
-  atmosphere.position.copy(earth.position)
-  scene.add(atmosphere)
-
-  const orbit = new THREE.Mesh(
-    new THREE.TorusGeometry(3.18, 0.012, 3, 120),
-    new THREE.MeshBasicMaterial({ color: 0xa38dff, transparent: true, opacity: 0.38 }),
-  )
-  orbit.position.copy(earth.position)
-  orbit.rotation.set(0.82, 0.18, -0.16)
-  scene.add(orbit)
-
-  // Rocket
-  const rocket = new THREE.Group()
-  const hullMaterial = new THREE.MeshStandardMaterial({ color: 0xe9ecff, roughness: 0.28, metalness: 0.42 })
-  const accentMaterial = new THREE.MeshStandardMaterial({ color: 0x7a83ff, roughness: 0.35, metalness: 0.38 })
-  const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x202c4a, roughness: 0.28, metalness: 0.6 })
-
-  rocket.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.27, 1.15, 20), hullMaterial))
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.48, 20), accentMaterial)
-  nose.position.y = 0.81
-  rocket.add(nose)
-
-  const cockpitWindow = new THREE.Mesh(
-    new THREE.SphereGeometry(0.085, 16, 12),
-    new THREE.MeshStandardMaterial({
-      color: 0xa9d9ff, emissive: 0x4473cc, emissiveIntensity: 0.8,
-      metalness: 0.35, roughness: 0.18,
-    }),
-  )
-  cockpitWindow.position.set(0, 0.18, 0.2)
-  rocket.add(cockpitWindow)
-
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.09, 20), darkMaterial)
-  band.position.y = -0.36
-  rocket.add(band)
-
-  for (const side of [-1, 1]) {
-    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.42, 3), accentMaterial)
-    fin.position.set(side * 0.2, -0.48, 0)
-    fin.rotation.z = side * -0.68
-    rocket.add(fin)
-    const booster = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.7, 12), hullMaterial)
-    booster.position.set(side * 0.29, -0.13, -0.02)
-    rocket.add(booster)
-  }
-
-  const flame = new THREE.Mesh(
-    new THREE.ConeGeometry(0.18, 0.82, 16),
-    new THREE.MeshBasicMaterial({ color: 0x9ec7ff, transparent: true, opacity: 0.9 }),
-  )
-  flame.position.y = -0.98
-  flame.rotation.z = Math.PI
-  rocket.add(flame)
-
-  const flameCore = new THREE.Mesh(
-    new THREE.ConeGeometry(0.09, 0.48, 12),
-    new THREE.MeshBasicMaterial({ color: 0xd9c2ff, transparent: true, opacity: 0.92 }),
-  )
-  flameCore.position.y = -0.92
-  flameCore.rotation.z = Math.PI
-  rocket.add(flameCore)
-
-  const engineGlow = new THREE.PointLight(0x93bdff, 4.2, 3.8)
-  engineGlow.position.y = -0.86
-  rocket.add(engineGlow)
-  scene.add(rocket)
-
-  // Exhaust trail particles left behind the rocket.
-  const TRAIL = 160
-  const trailPositions = new Float32Array(TRAIL * 3).fill(999)
-  const trailGeometry = new THREE.BufferGeometry()
-  trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3))
-  const trail = new THREE.Points(
-    trailGeometry,
-    new THREE.PointsMaterial({
-      color: 0xc4b5fd, size: 0.07, transparent: true, opacity: 0.55,
-    }),
-  )
-  scene.add(trail)
-  let trailIndex = 0
-
-  const viewport = { halfWidth: 5, aspect: 1 }
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
-
-  const resize = () => {
-    const width = element.clientWidth
-    const height = element.clientHeight
-    if (!width || !height || !renderer) return
-    viewport.aspect = width / height
-    viewport.halfWidth = 5 * viewport.aspect
-    camera.left = -viewport.halfWidth
-    camera.right = viewport.halfWidth
-    camera.top = 5
-    camera.bottom = -5
-    camera.updateProjectionMatrix()
-    renderer.setSize(width, height)
-
-    const starPositions = new Float32Array(900 * 3)
-    for (let i = 0; i < 900; i++) {
-      starPositions[i * 3] = (Math.random() * 2 - 1) * viewport.halfWidth * 1.15
-      starPositions[i * 3 + 1] = (Math.random() * 2 - 1) * 5.4
-      starPositions[i * 3 + 2] = -5 + Math.random() * 2
-    }
-    stars.geometry.dispose()
-    stars.geometry = new THREE.BufferGeometry()
-    stars.geometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3))
-
-    const earthX = viewport.aspect < 0.8 ? 0.2 : Math.min(viewport.halfWidth * 0.3, 1.8)
-    earth.position.x = earthX
-    atmosphere.position.x = earthX
-    orbit.position.x = earthX
-  }
-
-  resizeObserver = new ResizeObserver(resize)
-  resizeObserver.observe(element)
-  resize()
-
+  // Gentle parallax: the typing scene leans with the cursor / finger.
   onPointerMove = (event: PointerEvent) => {
-    pointer.tx = (event.clientX / window.innerWidth) * 2 - 1
-    pointer.ty = (event.clientY / window.innerHeight) * 2 - 1
-    screen.value?.style.setProperty('--mx', pointer.tx.toFixed(3))
-    screen.value?.style.setProperty('--my', pointer.ty.toFixed(3))
+    const x = (event.clientX / window.innerWidth) * 2 - 1
+    const y = (event.clientY / window.innerHeight) * 2 - 1
+    screen.value?.style.setProperty('--mx', x.toFixed(3))
+    screen.value?.style.setProperty('--my', y.toFixed(3))
   }
   window.addEventListener('pointermove', onPointerMove, { passive: true })
+})
 
-  const startedAt = performance.now()
-  const render = (now: number) => {
-    if (!renderer) return
-    const elapsed = (now - startedAt) / 1000
-    pointer.x += (pointer.tx - pointer.x) * 0.04
-    pointer.y += (pointer.ty - pointer.y) * 0.04
-
-    const progress = reducedMotion
-      ? 0.34
-      : THREE.MathUtils.clamp((elapsed - 0.55) / 3.9, 0, 1)
-    const flight = progress * progress * (3 - 2 * progress)
-    const mobile = viewport.aspect < 0.8
-
-    rocket.position.set(
-      THREE.MathUtils.lerp(
-        mobile ? 0.3 : viewport.halfWidth * 0.34,
-        viewport.halfWidth * (mobile ? 0.72 : 0.62),
-        flight,
-      ) + pointer.x * 0.16,
-      THREE.MathUtils.lerp(mobile ? -3.7 : -3.3, 5.9, flight) - pointer.y * 0.1,
-      1,
-    )
-    rocket.rotation.z = -0.34 - flight * 0.12
-    rocket.rotation.y = pointer.x * 0.2
-    flame.scale.y = 0.82 + Math.sin(elapsed * 17) * 0.12
-    flameCore.scale.y = 0.8 + Math.sin(elapsed * 23 + 0.8) * 0.16
-    engineGlow.intensity = 3 + Math.sin(elapsed * 19) * 0.8
-    stars.rotation.z = elapsed * 0.002
-
-    if (!reducedMotion && progress > 0 && progress < 1) {
-      for (let k = 0; k < 3; k++) {
-        const i = trailIndex % TRAIL
-        trailPositions[i * 3] = rocket.position.x + (Math.random() - 0.5) * 0.16
-        trailPositions[i * 3 + 1] = rocket.position.y - 1.25 + (Math.random() - 0.5) * 0.16
-        trailPositions[i * 3 + 2] = 0.6
-        trailIndex++
-      }
-      trailGeometry.attributes.position!.needsUpdate = true
-    }
-
-    renderer.render(scene, camera)
-    if (!reducedMotion) animationFrame = window.requestAnimationFrame(render)
-  }
-  render(startedAt)
-
-  onBeforeUnmount(() => {
-    window.cancelAnimationFrame(animationFrame)
-    if (counterTimer) clearInterval(counterTimer)
-    resizeObserver?.disconnect()
-    if (onPointerMove) window.removeEventListener('pointermove', onPointerMove)
-    scene.traverse((object) => {
-      if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
-        object.geometry.dispose()
-        const material = object.material as THREE.Material | THREE.Material[]
-        if (Array.isArray(material)) material.forEach(m => m.dispose())
-        else material.dispose()
-      }
-    })
-    renderer?.dispose()
-    renderer = null
-  })
+onBeforeUnmount(() => {
+  if (counterTimer) clearInterval(counterTimer)
+  if (onPointerMove) window.removeEventListener('pointermove', onPointerMove)
 })
 </script>
 
@@ -494,9 +243,9 @@ onMounted(() => {
   position: absolute;
   z-index: 2;
   top: 50%;
-  left: clamp(24px, 8vw, 140px);
-  width: min(560px, 54vw);
-  transform: translateY(-50%);
+  left: 50%;
+  width: min(880px, 94vw);
+  transform: translate(-50%, -50%);
 }
 .intro-panel {
   position: relative;
@@ -537,7 +286,7 @@ onMounted(() => {
   margin: 0;
   color: var(--paper);
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(56px, 6.6vw, 104px);
+  font-size: clamp(44px, 5vw, 72px);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -563,8 +312,8 @@ onMounted(() => {
 .work-scene {
   position: relative;
   z-index: 1;
-  margin-top: 20px;
-  height: 196px;
+  margin-top: 18px;
+  height: min(44vh, 400px);
   border: 1px solid rgba(196, 181, 253, 0.3);
   border-radius: 22px;
   overflow: hidden;
@@ -589,13 +338,13 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
-  animation: work-zoom 12s ease-in-out infinite alternate;
+  object-position: 50% 42%;
+  animation: work-breathe 7s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes work-zoom {
-  from { transform: scale(1.02) translateY(0); }
-  to { transform: scale(1.16) translateY(-2.5%); }
+@keyframes work-breathe {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.06) translateY(-1%); }
 }
 .work-scene-shade {
   position: absolute;
@@ -892,16 +641,16 @@ onMounted(() => {
   .loader-status { margin-left: auto; }
 
   .intro-copy {
-    top: 64px;
-    left: 16px;
-    right: 16px;
+    top: 56px;
+    left: 12px;
+    right: 12px;
     width: auto;
     transform: none;
   }
   .intro-panel { padding: 1.1rem; border-radius: 26px; }
   .panel-eyebrow { margin-bottom: 10px; font-size: 10px; }
-  .intro-panel h1 { font-size: clamp(52px, 15.5vw, 72px); }
-  .work-scene { height: 172px; margin-top: 16px; }
+  .intro-panel h1 { font-size: clamp(42px, 12.5vw, 58px); }
+  .work-scene { height: min(42vh, 320px); margin-top: 14px; }
   .laptop { width: 132px; right: 22px; bottom: 20px; }
   .laptop-screen { height: 84px; }
   .work-caption { left: 22px; bottom: 20px; max-width: 46%; font-size: 11.5px; }
