@@ -17,7 +17,7 @@ onMounted(() => {
   // but skip it entirely for reduced-motion users. Tapping anywhere
   // on the opening screen also enters the site immediately.
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  timer = setTimeout(enterSite, reduced ? 0 : 5200)
+  timer = setTimeout(enterSite, reduced ? 0 : 6400)
 })
 onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
 </script>

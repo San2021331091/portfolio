@@ -4,8 +4,8 @@
        which stays exactly as it was. Tap anywhere to enter at once. -->
   <section ref="screen" class="welcome-screen" aria-label="Santosh Saha typing on a PC">
     <picture class="welcome-media" aria-hidden="true">
-      <source media="(max-width: 760px)" srcset="https://i.postimg.cc/02mbDn6z/santosh-typing-mobile.webp">
-      <img src="https://i.postimg.cc/3rzkkVwM/santosh-typing-wide.webp" alt="" fetchpriority="high">
+      <source media="(max-width: 760px)" srcset="https://i.postimg.cc/hG0W5TBW/santosh-alive-mobile.webp">
+      <img src="https://i.postimg.cc/nL1bPBtG/santosh-alive-wide.webp" alt="" fetchpriority="high">
     </picture>
     <div class="welcome-shade" aria-hidden="true" />
 
