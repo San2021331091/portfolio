@@ -1,86 +1,66 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    <div
-      v-for="(project, index) in projects"
-      :key="index"
-      class="project-card flex flex-col overflow-hidden rounded-lg border border-white/[0.08] bg-[#111628] shadow-xl shadow-black/10 transition duration-300"
-    >
-      <div class="overflow-hidden bg-slate-900">
-        <img
-          :src="project?.image"
-          :alt="project?.title"
-          class="project-image h-full w-full object-cover"
-        />
-      </div>
+  <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+    <Reveal v-for="(project, index) in projects" :key="project.id ?? project.title" :delay="(index % 3) * 110">
+      <TiltCard :max="6" class="h-full">
+        <article class="glass group flex h-full flex-col overflow-hidden rounded-3xl shadow-xl shadow-black/25 transition-colors duration-300 hover:border-indigo-300/30">
+          <div class="relative aspect-video overflow-hidden bg-slate-900">
+            <img
+              :src="project?.image"
+              :alt="project?.title"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05070f]/70 via-transparent to-transparent opacity-80" />
+            <span v-if="project?.technologies?.length" class="glass absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold text-white">
+              {{ project.technologies[0] }}
+            </span>
+          </div>
 
-      <div class="flex flex-grow flex-col p-5">
-        <h3 class="mb-2 text-lg font-semibold">{{ project?.title }}</h3>
-        <p class="mb-5 text-sm leading-6 text-slate-400">{{ project?.description }}</p>
+          <div class="flex flex-grow flex-col p-6">
+            <h3 class="font-display text-lg font-semibold leading-snug">{{ project?.title }}</h3>
+            <p class="mb-5 mt-2 line-clamp-3 text-sm leading-6 text-slate-400">{{ project?.description }}</p>
 
-        <div class="mb-5 flex flex-wrap gap-2">
-          <span
-            v-for="tech in project?.technologies"
-            :key="tech"
-            class="rounded-md border border-indigo-300/10 bg-indigo-400/[0.08] px-2.5 py-1 text-xs text-indigo-100/80"
-          >
-            {{ tech }}
-          </span>
-        </div>
+            <div class="mb-6 flex flex-wrap gap-1.5">
+              <span
+                v-for="tech in project?.technologies?.slice(0, 5)"
+                :key="tech"
+                class="rounded-full border border-indigo-300/15 bg-indigo-400/10 px-2.5 py-1 text-[11px] font-medium text-indigo-100/85"
+              >{{ tech }}</span>
+              <span v-if="(project?.technologies?.length ?? 0) > 5" class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-400">
+                +{{ (project?.technologies?.length ?? 0) - 5 }} more
+              </span>
+            </div>
 
-        <div class="mt-auto flex flex-wrap gap-5 text-sm text-slate-400">
-          <a
-            v-if="project?.repositoryLink"
-            :href="project.repositoryLink"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-1.5 transition hover:text-white"
-          >
-            <CodeBracketIcon class="w-5 h-5" /> Code Link
-          </a>
-
-          <a
-            v-if="project?.demoLink && project.demoLink !== ''"
-            :href="project.demoLink"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-1.5 transition hover:text-white"
-          >
-            <ArrowTopRightOnSquareIcon class="w-5 h-5" /> Live Demo
-          </a>
-        </div>
-      </div>
-    </div>
+            <div class="mt-auto flex flex-wrap gap-5 border-t border-white/[0.07] pt-4 text-sm font-medium">
+              <a
+                v-if="project?.repositoryLink"
+                :href="project.repositoryLink"
+                target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-slate-300 transition hover:text-sky-300"
+              >
+                <CodeBracketIcon class="h-5 w-5" /> Code
+              </a>
+              <a
+                v-if="project?.demoLink"
+                :href="project.demoLink"
+                target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-slate-300 transition hover:text-fuchsia-300"
+              >
+                <ArrowTopRightOnSquareIcon class="h-5 w-5" /> Live demo
+              </a>
+            </div>
+          </div>
+        </article>
+      </TiltCard>
+    </Reveal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { CodeBracketIcon, ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
-import { defineProps } from 'vue'
+import { ArrowTopRightOnSquareIcon, CodeBracketIcon } from '@heroicons/vue/24/outline'
 import type { Project } from '~/types/projects'
+import Reveal from '~/components/Reveal.vue'
+import TiltCard from '~/components/TiltCard.vue'
 
-defineProps<{
-  projects: Project[]
-}>()
+defineProps<{ projects: Project[] }>()
 </script>
-
-<style scoped>
-.project-card:hover {
-  transform: translateY(-5px);
-  border-color: rgb(129 140 248 / 28%);
-}
-
-.project-image {
-  transition: transform 500ms ease;
-}
-
-.project-card:hover .project-image {
-  transform: scale(1.035);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card,
-  .project-image {
-    transition: none;
-  }
-}
-</style>

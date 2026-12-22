@@ -7,10 +7,9 @@ const showWelcome = ref(route.path === '/')
 
 onMounted(() => {
   if (!showWelcome.value) return
-
-  window.setTimeout(() => {
-    showWelcome.value = false
-  }, 5000)
+  // Shorter, and skipped entirely for reduced-motion users
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.setTimeout(() => { showWelcome.value = false }, reduced ? 0 : 2200)
 })
 </script>
 

@@ -1,124 +1,119 @@
-<template>  
-  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
+<template>
+  <div class="mx-auto w-full max-w-6xl px-6 py-16 text-white sm:px-10">
+    <SectionHeading
+      eyebrow="Contact"
+      title="Let's build something"
+      accent="great"
+      subtitle="Have a project in mind, a role to fill, or just want to say hello? My inbox is open — I usually reply within 24 hours."
+    />
 
-    <h1 class="text-3xl font-bold text-center mb-8 text-white">Contact Me</h1>
-
-    <!-- Contact Info & Form in Grid with full violet gradient -->
-    <div 
-      class="grid grid-cols-1 md:grid-cols-2 gap-8 rounded-2xl shadow-lg p-6 text-white"
-    >
-      <!-- Contact Info -->
-      <div class="space-y-4">
-        <div>
-          <h2 class="text-xl font-semibold mb-2">Get in Touch</h2>
-          <p><strong>Email:</strong> santoshsaha2003@gmail.com</p>
-          <p><strong>Phone:</strong> +8801874926802</p>
-          <p><strong>Location:</strong> Sylhet, Bangladesh</p>
+    <div class="grid gap-7 lg:grid-cols-[0.9fr_1.1fr]">
+      <Reveal>
+        <div class="flex h-full flex-col gap-5">
+          <a
+            v-for="item in contactItems"
+            :key="item.label"
+            :href="item.href"
+            :target="item.external ? '_blank' : undefined"
+            :rel="item.external ? 'noopener noreferrer' : undefined"
+            class="glass group flex items-center gap-4 rounded-3xl p-5 transition duration-300 hover:-translate-y-0.5 hover:border-sky-300/30"
+          >
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-sky-500/25 to-fuchsia-500/25 ring-1 ring-white/10">
+              <component :is="item.icon" class="h-6 w-6 text-sky-200" />
+            </span>
+            <span>
+              <span class="block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{{ item.label }}</span>
+              <span class="mt-0.5 block text-sm font-medium text-slate-100 group-hover:text-white">{{ item.value }}</span>
+            </span>
+          </a>
+          <div class="glass flex items-center gap-3 rounded-3xl p-5 text-sm text-slate-300">
+            <span class="pulse-dot h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" />
+            Currently open to freelance projects and full-time opportunities.
+          </div>
         </div>
-        <div class="text-sm">
-          I usually reply within 24 hours. Feel free to reach out.
-        </div>
-      </div>
+      </Reveal>
 
-      <!-- Contact Form with violet background and white text -->
-      <form 
-        class="space-y-4 border border-white/20 rounded-lg p-6"
-        @submit.prevent="submitForm"
-      >
-        <div>
-          <label for="name" class="block text-sm font-medium">Name</label>
-        <input
-  type="text"
-  id="name"
-  v-model="form.name"
-  placeholder="Your name"
-  class="mt-1 w-full px-4 py-2 border border-white/30 rounded-lg bg-white text-blue-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-/>
-        </div>
+      <Reveal :delay="120">
+        <form class="glass gradient-border relative rounded-[1.75rem] p-7 sm:p-8" @submit.prevent="submitForm">
+          <div class="space-y-5">
+            <div>
+              <label for="name" class="mb-2 block text-sm font-medium text-slate-200">Your name</label>
+              <input id="name" v-model="form.name" type="text" placeholder="John Doe" autocomplete="name" class="field" required />
+            </div>
+            <div>
+              <label for="email" class="mb-2 block text-sm font-medium text-slate-200">Your email</label>
+              <input id="email" v-model="form.email" type="email" placeholder="john@example.com" autocomplete="email" class="field" required />
+            </div>
+            <div>
+              <label for="message" class="mb-2 block text-sm font-medium text-slate-200">Message</label>
+              <textarea id="message" v-model="form.message" rows="5" placeholder="Tell me about your project…" class="field resize-y" required />
+            </div>
 
-        <div>
-          <label for="email" class="block text-sm font-medium">Email</label>
-            <input
-  type="email"
-  id="email"
-  v-model="form.email"
-  placeholder="Your email"
-  class="mt-1 w-full px-4 py-2 border border-white/30 rounded-lg bg-white text-blue-600 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-/>
-        </div>
+            <p v-if="status" role="status" class="rounded-xl px-4 py-3 text-sm"
+               :class="status.ok ? 'border border-emerald-300/25 bg-emerald-400/10 text-emerald-200' : 'border border-rose-300/25 bg-rose-400/10 text-rose-200'">
+              {{ status.text }}
+            </p>
 
-        <div>
-          <label for="message" class="block text-sm font-medium">Message</label>
-          <textarea
-            id="message"
-            v-model="form.message"
-            rows="4"
-            class="mt-1 w-full px-4 py-2 border border-white/30 rounded-lg bg-white text-blue-700 placeholder-white focus:outline-none focus:ring-2 focus:ring-white"
-            placeholder="Your message"
-          ></textarea>
-        </div>
-
-        <button
-          type="submit"
-          class="w-full bg-violet-700 text-white font-semibold py-2 rounded-lg hover:bg-opacity-90 transition"
-        >
-          Send Message
-        </button>
-      </form>
+            <button type="submit" class="btn-primary w-full justify-center !py-3.5 disabled:cursor-not-allowed disabled:opacity-60" :disabled="sending">
+              <PaperAirplaneIcon class="h-4 w-4" />
+              {{ sending ? 'Sending…' : 'Send message' }}
+            </button>
+          </div>
+        </form>
+      </Reveal>
     </div>
-
-    <!-- Spacer before footer -->
-    <div class="h-20"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import emailjs from 'emailjs-com'
 import { useHead, useRuntimeConfig } from '#imports'
+import { EnvelopeIcon, MapPinIcon, PaperAirplaneIcon, PhoneIcon } from '@heroicons/vue/24/outline'
+import Reveal from '~/components/Reveal.vue'
+import SectionHeading from '~/components/SectionHeading.vue'
 
-useHead({
-  title: 'Contact Me',
-})
+useHead({ title: 'Contact Me' })
 
+const contactItems = [
+  { label: 'Email', value: 'santoshsaha2003@gmail.com', href: 'mailto:santoshsaha2003@gmail.com', icon: EnvelopeIcon, external: false },
+  { label: 'Phone', value: '+8801874926802', href: 'tel:+8801874926802', icon: PhoneIcon, external: false },
+  { label: 'Location', value: 'Sylhet, Bangladesh', href: 'https://www.google.com/maps/search/Sylhet,+Bangladesh', icon: MapPinIcon, external: true },
+]
 
-const form = reactive({
-  name: '',
-  email: '',
-  message: '',
-})
+const form = reactive({ name: '', email: '', message: '' })
+const sending = ref(false)
+const status = ref<{ ok: boolean; text: string } | null>(null)
 
 const submitForm = () => {
   if (!form.name || !form.email || !form.message) {
-    alert('Please fill in all fields.')
+    status.value = { ok: false, text: 'Please fill in all fields.' }
     return
   }
-
- const templateParams = {
-  user_name: form.name,
-  user_email: form.email,
-  message: form.message,
-}
-
-
+  const templateParams = {
+    user_name: form.name,
+    user_email: form.email,
+    message: form.message,
+  }
   const config = useRuntimeConfig().public
+  sending.value = true
+  status.value = null
 
-emailjs.send(
-  config.EMAILJS_SERVICE_ID as string,
-  config.EMAILJS_TEMPLATE_ID as string,
-  templateParams,
-  config.EMAILJS_PUBLIC_KEY as string
-).then(() => {
-      alert('Message sent successfully!')
-      form.name = ''
-      form.email = ''
-      form.message = ''
-    })
-    .catch((error) => {
-      console.error('EmailJS Error:', error)
-      alert('Failed to send message. Please try again later.')
-    })
+  emailjs.send(
+    config.EMAILJS_SERVICE_ID as string,
+    config.EMAILJS_TEMPLATE_ID as string,
+    templateParams,
+    config.EMAILJS_PUBLIC_KEY as string,
+  ).then(() => {
+    status.value = { ok: true, text: 'Message sent successfully! I will get back to you soon.' }
+    form.name = ''
+    form.email = ''
+    form.message = ''
+  }).catch((error) => {
+    console.error('EmailJS Error:', error)
+    status.value = { ok: false, text: 'Failed to send message. Please try again later.' }
+  }).finally(() => {
+    sending.value = false
+  })
 }
-
 </script>
-
