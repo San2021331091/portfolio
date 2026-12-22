@@ -23,9 +23,6 @@
               <span class="relative">{{ item.label }}</span>
             </NuxtLink>
           </li>
-          <li class="ml-2">
-            <NuxtLink to="/contact?intent=hire" class="btn-primary !px-4 !py-2">Hire me</NuxtLink>
-          </li>
         </ul>
 
         <button
