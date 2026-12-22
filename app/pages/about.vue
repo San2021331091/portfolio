@@ -25,7 +25,7 @@
             </li>
           </ol>
           <a
-            href="https://drive.google.com/file/d/1o91B1WW1SqcrWQNoqKsnm67zoALWVEOu/view?usp=sharing"
+            href="https://drive.google.com/file/d/1ZSiO9Zp_MSwBaxs37KIl8iKvXjMCM5vG/view?usp=drivesdk"
             target="_blank" rel="noopener noreferrer"
             class="btn-primary mt-10"
           >

@@ -43,13 +43,13 @@
 
         <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-400">
           <a href="https://github.com/San2021331091" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-white">
-            <CodeBracketIcon class="h-4 w-4" /> GitHub
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="" class="h-5 w-5 invert" /> GitHub
           </a>
           <a href="https://www.linkedin.com/in/santosh-saha-02685542a/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-white">
-            <ArrowTopRightOnSquareIcon class="h-4 w-4" /> LinkedIn
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="" class="h-5 w-5" /> LinkedIn
           </a>
           <a href="https://www.facebook.com/santosh.saha.146257" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-white">
-            <ArrowTopRightOnSquareIcon class="h-4 w-4" /> Facebook
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/facebook/facebook-original.svg" alt="" class="h-5 w-5" /> Facebook
           </a>
         </div>
       </div>
