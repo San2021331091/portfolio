@@ -68,7 +68,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import emailjs from 'emailjs-com'
-import { useHead, useRuntimeConfig } from '#imports'
+import { useHead, useRoute, useRuntimeConfig } from '#imports'
 import { EnvelopeIcon, MapPinIcon, PaperAirplaneIcon, PhoneIcon } from '@heroicons/vue/24/outline'
 import Reveal from '~/components/Reveal.vue'
 import SectionHeading from '~/components/SectionHeading.vue'
@@ -81,7 +81,16 @@ const contactItems = [
   { label: 'Location', value: 'Sylhet, Bangladesh', href: 'https://www.google.com/maps/search/Sylhet,+Bangladesh', icon: MapPinIcon, external: true },
 ]
 
-const form = reactive({ name: '', email: '', message: '' })
+const route = useRoute()
+const form = reactive({
+  name: '',
+  email: '',
+  // Arriving via the navbar "Hire me" button pre-fills the message so
+  // a potential client can just add their project details and send.
+  message: route.query.intent === 'hire'
+    ? 'Hi Santosh, I would like to hire you for a project. Here are the details: '
+    : '',
+})
 const sending = ref(false)
 const status = ref<{ ok: boolean; text: string } | null>(null)
 

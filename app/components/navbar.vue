@@ -24,7 +24,7 @@
             </NuxtLink>
           </li>
           <li class="ml-2">
-            <NuxtLink to="/contact" class="btn-primary !px-4 !py-2">Hire me</NuxtLink>
+            <NuxtLink to="/contact?intent=hire" class="btn-primary !px-4 !py-2">Hire me</NuxtLink>
           </li>
         </ul>
 
