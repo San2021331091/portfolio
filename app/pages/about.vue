@@ -97,7 +97,7 @@ const education = [
 const focus = [
   { icon: DevicePhoneMobileIcon, title: 'Mobile Apps', detail: 'Cross-platform Android & iOS apps with Flutter and React Native, from UI to Play Store release.' },
   { icon: GlobeAltIcon, title: 'Web Platforms', detail: 'Fast, modern web apps with Vue, Nuxt, React and Next.js — responsive, accessible and SEO-friendly.' },
-  { icon: ServerStackIcon, title: 'Backend & APIs', detail: 'Scalable services with NestJS, Express, Fastify, Go Fiber and PostgreSQL, containerised with Docker.' },
+  { icon: ServerStackIcon, title: 'Backend & APIs', detail: 'Scalable services with NestJS, Express, Fastify, FastAPI, Go Fiber and PostgreSQL, containerised with Docker.' },
   { icon: CpuChipIcon, title: 'AI & Machine Learning', detail: 'ML models, LLM features and RAG systems with Python, PyTorch, FastAPI and LangChain.' },
 ]
 </script>
