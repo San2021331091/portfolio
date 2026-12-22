@@ -11,8 +11,15 @@
               class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#05070f]/70 via-transparent to-transparent opacity-80" />
-            <span v-if="project?.technologies?.length" class="glass absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold text-white">
-              {{ project.technologies[0] }}
+            <span class="absolute left-4 top-4 flex flex-wrap gap-1.5">
+              <span
+                v-for="category in getProjectCategories(project)"
+                :key="category"
+                class="inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#141038]/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md"
+              >
+                <component :is="categoryIcons[category]" class="h-3.5 w-3.5 text-violet-300" />
+                {{ CATEGORY_LABELS[category] }}
+              </span>
             </span>
           </div>
 
@@ -57,10 +64,21 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowTopRightOnSquareIcon, CodeBracketIcon } from '@heroicons/vue/24/outline'
+import {
+  ArrowTopRightOnSquareIcon, CodeBracketIcon, CpuChipIcon,
+  DevicePhoneMobileIcon, GlobeAltIcon,
+} from '@heroicons/vue/24/outline'
 import type { Project } from '~/types/projects'
+import type { ProjectCategory } from '~/utils/projectCategories'
+import { CATEGORY_LABELS, getProjectCategories } from '~/utils/projectCategories'
 import Reveal from '~/components/Reveal.vue'
 import TiltCard from '~/components/TiltCard.vue'
 
 defineProps<{ projects: Project[] }>()
+
+const categoryIcons: Record<ProjectCategory, typeof DevicePhoneMobileIcon> = {
+  'app': DevicePhoneMobileIcon,
+  'website': GlobeAltIcon,
+  'machine-learning': CpuChipIcon,
+}
 </script>
