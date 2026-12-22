@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
   await runDailyBlogGeneration({
     openRouterApiKey: config.openRouterApiKey,
     blogsStorageFile: config.blogsStorageFile,
+    blogGenerationTimezone: 'Asia/Dhaka',
   })
 
   return { ok: true }
