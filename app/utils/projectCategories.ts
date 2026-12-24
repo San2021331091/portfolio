@@ -23,7 +23,7 @@ export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
 const KNOWN_CATEGORIES: Record<number, ProjectCategory[]> = {
   1: ['app'], // Cadillacs and Dinosaurs (game)
   2: ['app'], // Smart Cart
-  7: ['app', 'website'], // POFFEE
+  7: ['app'], // POFFEE
   10: ['app'], // Moffee
   12: ['website'], // EduConnect
   13: ['app'], // Voxa
