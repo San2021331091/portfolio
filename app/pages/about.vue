@@ -50,6 +50,35 @@
       </div>
     </div>
 
+    <!-- Experience -->
+    <section class="pt-24" aria-label="Experience">
+      <SectionHeading eyebrow="Career" title="Internship" accent="Experience" subtitle="Remote internship experience across data science, Generative AI, full-stack development and machine learning." />
+      <div class="grid gap-5 sm:grid-cols-2">
+        <Reveal v-for="(job, i) in experience" :key="`${job.company}-${job.role}`" :delay="i * 100">
+          <article class="glass h-full rounded-[1.75rem] p-7 transition-colors duration-300 hover:border-indigo-300/30">
+            <p class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
+              <BriefcaseIcon class="h-4 w-4" /> {{ job.period }}
+            </p>
+            <h3 class="mt-3 font-display text-lg font-semibold">{{ job.role }}</h3>
+            <p class="mt-1 text-sm font-semibold text-fuchsia-300">{{ job.company }} · Remote</p>
+            <p class="mt-3 text-sm leading-6 text-slate-400">{{ job.detail }}</p>
+          </article>
+        </Reveal>
+      </div>
+
+      <Reveal>
+        <div class="glass mt-6 rounded-[1.75rem] p-7 sm:p-8">
+          <h3 class="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <TrophyIcon class="h-6 w-6 text-amber-300" /> Achievements
+          </h3>
+          <ul class="mt-5 grid gap-4 text-sm leading-6 text-slate-300 md:grid-cols-2">
+            <li><strong class="text-white">Grade A+ (Distinction with High Honors)</strong> — Datheon Python + Generative AI &amp; LangChain Internship Academic Audit Cleared &amp; Certified, Composite Performance Rating <strong class="text-white">9.7/10.0</strong>.</li>
+            <li><strong class="text-white">500+ problems solved</strong> on Codeforces, CodeChef, LeetCode and SPOJ using C++, Java, Kotlin, Dart and C#.</li>
+          </ul>
+        </div>
+      </Reveal>
+    </section>
+
     <!-- Skills -->
     <section class="pt-24" aria-label="Skills">
       <SectionHeading eyebrow="Toolbox" title="My" accent="Skills" subtitle="Languages, frameworks and tools I use to ship real products." />
@@ -70,8 +99,8 @@
 <script setup lang="ts">
 import { useHead } from '#imports'
 import {
-  AcademicCapIcon, ArrowDownTrayIcon, CpuChipIcon,
-  DevicePhoneMobileIcon, GlobeAltIcon, ServerStackIcon,
+  AcademicCapIcon, ArrowDownTrayIcon, BriefcaseIcon, CpuChipIcon,
+  DevicePhoneMobileIcon, GlobeAltIcon, ServerStackIcon, TrophyIcon,
 } from '@heroicons/vue/24/outline'
 import Reveal from '~/components/Reveal.vue'
 import SectionHeading from '~/components/SectionHeading.vue'
@@ -83,14 +112,41 @@ useHead({ title: 'About Me' })
 
 const education = [
   {
-    period: '2023 — 2025',
-    title: 'BSc in Computer Science & Engineering',
+    period: '2023 — Expected 2027',
+    title: 'B.Sc. in Computer Science & Engineering',
     detail: 'Shahjalal University of Science and Technology (SUST), Sylhet.',
   },
   {
     period: '2021',
     title: 'HSC — GPA 5.00',
     detail: 'St. Gregory High School and College.',
+  },
+]
+
+const experience = [
+  {
+    period: 'Dec 2026 — Present',
+    role: 'Data Science and Analytics Intern',
+    company: 'Logicveda Technologies',
+    detail: 'Applying Python, statistical analysis and machine-learning workflows to practical data problems.',
+  },
+  {
+    period: 'Nov 2026 — Dec 2026',
+    role: 'Python & Generative AI Intern (LangChain)',
+    company: 'Datheon',
+    detail: 'Built DocuMind RAG document workspace, DocuSchema structured extraction, a tool-calling research agent and AuroraBot streaming RAG chat with Python, LangChain, LLMs and FastAPI.',
+  },
+  {
+    period: 'Nov 2026 — Dec 2026',
+    role: 'Full Stack Web Development Intern',
+    company: 'Datheon',
+    detail: 'Built full-stack web application deliverables with APIs, modular documentation and real-world integrations, published through GitHub.',
+  },
+  {
+    period: 'Oct 2026 — Nov 2026',
+    role: 'Machine Learning Intern',
+    company: 'CodeAlpha',
+    detail: 'Hands-on machine-learning model development, data preprocessing, model evaluation and integrating ML models with web/app interfaces using Python, PyTorch, scikit-learn and FastAPI.',
   },
 ]
 
