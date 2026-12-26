@@ -16,12 +16,13 @@ export default defineEventHandler(async (event) => {
   }
 
   const config = useRuntimeConfig(event)
-  if (!config.openRouterApiKey) {
-    throw createError({ statusCode: 503, statusMessage: 'OpenRouter is not configured.' })
+  if (!config.openRouterApiKey && !config.groqApiKey) {
+    throw createError({ statusCode: 503, statusMessage: 'No blog generation provider is configured.' })
   }
 
   await runDailyBlogGeneration({
     openRouterApiKey: config.openRouterApiKey,
+    groqApiKey: config.groqApiKey,
     blogsStorageFile: config.blogsStorageFile,
     blogGenerationTimezone: 'Asia/Dhaka',
   })

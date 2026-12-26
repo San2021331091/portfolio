@@ -1,6 +1,6 @@
 import { skillGroups } from '../../app/data/skills'
 
-interface OpenRouterResponse {
+interface ChatCompletionResponse {
   model?: string
   choices?: Array<{
     finish_reason?: string | null
@@ -47,17 +47,32 @@ const openRouterModels = [
   'z-ai/glm-5.3:free',
 ] as const
 
-async function fetchOpenRouterDraft(
-  apiKey: string,
+// Groq fallback (OpenAI-compatible). Note: llama-3.3-70b-versatile and
+// llama-3.1-8b-instant were shut down for free/developer tiers in Aug 2026,
+// so use Groq's current free-tier production models.
+const groqModels = [
+  'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
+] as const
+
+interface ProviderConfig {
+  name: string
+  endpoint: string
+  apiKey: string
+  models: readonly string[]
+}
+
+async function fetchProviderDraft(
+  provider: ProviderConfig,
   model: string,
   skillContext: string,
   topic: string,
-): Promise<{ content: string, completion: OpenRouterResponse }> {
-  const completion = await $fetch<OpenRouterResponse>('https://openrouter.ai/api/v1/chat/completions', {
+): Promise<{ content: string, completion: ChatCompletionResponse }> {
+  const completion = await $fetch<ChatCompletionResponse>(provider.endpoint, {
     method: 'POST',
     timeout: 90_000,
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${provider.apiKey}`,
       'Content-Type': 'application/json',
     },
     body: {
@@ -99,92 +114,112 @@ async function fetchOpenRouterDraft(
   return { content, completion }
 }
 
-export async function generateSkillBlogDraft(apiKey: string, topic = ''): Promise<SkillBlogDraft> {
+function draftFromContent(content: string, providerName: string): SkillBlogDraft {
+  let generated: GeneratedDraft
+  try {
+    const jsonContent = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+    generated = JSON.parse(jsonContent) as GeneratedDraft
+  } catch {
+    const markdownDraft = parseMarkdownDraft(content)
+    if (!markdownDraft) {
+      throw createError({ statusCode: 502, statusMessage: `${providerName} returned neither valid JSON nor a complete Markdown article.` })
+    }
+    generated = markdownDraft
+  }
+
+  if (
+    typeof generated.title !== 'string'
+    || typeof generated.excerpt !== 'string'
+    || typeof generated.contentMarkdown !== 'string'
+    || !generated.title.trim()
+    || !generated.excerpt.trim()
+    || generated.contentMarkdown.trim().length < 300
+  ) {
+    throw createError({ statusCode: 502, statusMessage: `${providerName} returned an incomplete article.` })
+  }
+
+  const contentMarkdown = generated.contentMarkdown.trim().slice(0, 24000)
+  const wordCount = contentMarkdown.split(/\s+/).length
+
+  return {
+    title: generated.title.trim().slice(0, 160),
+    excerpt: generated.excerpt.trim().slice(0, 360),
+    contentMarkdown,
+    readTime: `${Math.max(1, Math.ceil(wordCount / 200))} min`,
+  }
+}
+
+function errorStatus(error: unknown): number | undefined {
+  const upstream = error as { statusCode?: number; response?: { status?: number } } | undefined
+  return upstream?.response?.status ?? upstream?.statusCode
+}
+
+export async function generateSkillBlogDraft(apiKey: string, topic = '', groqApiKey = ''): Promise<SkillBlogDraft> {
   const skillContext = skillGroups
     .map(group => `${group.title}: ${group.skills.map(skill => skill.label).join(', ')}`)
     .join('\n')
 
-  let lastError: unknown
-  for (const model of openRouterModels) {
-    try {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const { content, completion } = await fetchOpenRouterDraft(apiKey, model, skillContext, topic)
+  const providers: ProviderConfig[] = []
+  if (apiKey) {
+    providers.push({
+      name: 'OpenRouter',
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+      apiKey,
+      models: openRouterModels,
+    })
+  }
+  if (groqApiKey) {
+    providers.push({
+      name: 'Groq',
+      endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+      apiKey: groqApiKey,
+      models: groqModels,
+    })
+  }
 
-        if (!content || !completion) {
-          const modelName = completion?.model ? ` from ${completion.model}` : ''
-          const finishReason = completion?.choices?.[0]?.finish_reason
-          const finishDetails = finishReason ? ` (${finishReason})` : ''
-          throw createError({
-            statusCode: 502,
-            statusMessage: `OpenRouter returned no article text${modelName}${finishDetails} after a retry. Try again shortly.`,
-          })
-        }
+  const failures: string[] = []
+  for (const provider of providers) {
+    let providerError: unknown
+    for (const model of provider.models) {
+      try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const { content, completion } = await fetchProviderDraft(provider, model, skillContext, topic)
 
-        let generated: GeneratedDraft
-        try {
-          const jsonContent = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
-          generated = JSON.parse(jsonContent) as GeneratedDraft
-        } catch {
-          const markdownDraft = parseMarkdownDraft(content)
-          if (!markdownDraft) {
-            throw createError({ statusCode: 502, statusMessage: 'OpenRouter returned neither valid JSON nor a complete Markdown article.' })
+          if (!content || !completion) {
+            const modelName = completion?.model ? ` from ${completion.model}` : ''
+            const finishReason = completion?.choices?.[0]?.finish_reason
+            const finishDetails = finishReason ? ` (${finishReason})` : ''
+            throw createError({
+              statusCode: 502,
+              statusMessage: `${provider.name} returned no article text${modelName}${finishDetails} after a retry. Try again shortly.`,
+            })
           }
-          generated = markdownDraft
+
+          return draftFromContent(content, provider.name)
         }
-
-        if (
-          typeof generated.title !== 'string'
-          || typeof generated.excerpt !== 'string'
-          || typeof generated.contentMarkdown !== 'string'
-          || !generated.title.trim()
-          || !generated.excerpt.trim()
-          || generated.contentMarkdown.trim().length < 300
-        ) {
-          throw createError({ statusCode: 502, statusMessage: 'OpenRouter returned an incomplete article.' })
-        }
-
-        const contentMarkdown = generated.contentMarkdown.trim().slice(0, 24000)
-        const wordCount = contentMarkdown.split(/\s+/).length
-
-        return {
-          title: generated.title.trim().slice(0, 160),
-          excerpt: generated.excerpt.trim().slice(0, 360),
-          contentMarkdown,
-          readTime: `${Math.max(1, Math.ceil(wordCount / 200))} min`,
-        }
-      }
-    } catch (error) {
-      lastError = error
-      const upstream = error as { statusCode?: number; response?: { status?: number } }
-      const statusCode = upstream.response?.status ?? upstream.statusCode
-
-      if (statusCode === 429) {
-        continue
-      }
-
-      if (statusCode === 401 || statusCode === 403) {
-        throw createError({
-          statusCode: 401,
-          statusMessage: 'OpenRouter rejected the configured key. Replace it with a new server key.',
-        })
-      }
-
-      if (statusCode === 502 || statusCode === 503 || statusCode === 504) {
+      } catch (error) {
+        providerError = error
+        const statusCode = errorStatus(error)
+        if (statusCode === 401 || statusCode === 403) break
+        // 429 / 5xx / parse failures: try the next model, then the next provider.
         continue
       }
     }
+    const statusCode = errorStatus(providerError)
+    failures.push(
+      statusCode === 401 || statusCode === 403
+        ? `${provider.name} rejected the configured key (HTTP ${statusCode})`
+        : statusCode === 429
+          ? `${provider.name} is rate-limited (HTTP 429)`
+          : `${provider.name} failed${statusCode ? ` (HTTP ${statusCode})` : ''}`,
+    )
   }
 
-  const upstream = lastError as { statusCode?: number; response?: { status?: number } }
-  const statusCode = upstream?.response?.status ?? upstream?.statusCode
-  const statusMessage = statusCode === 401 || statusCode === 403
-    ? 'OpenRouter rejected the configured key. Replace it with a new server key.'
-    : statusCode === 429
-      ? 'OpenRouter is rate-limited right now. Try again later.'
-      : 'OpenRouter could not generate a valid article with the available free models. Try again shortly.'
-
+  const allRateLimited = failures.length > 0 && failures.every(failure => failure.includes('rate-limited'))
   throw createError({
-    statusCode: statusCode === 429 ? 429 : 502,
-    statusMessage,
+    statusCode: allRateLimited ? 429 : 502,
+    statusMessage: failures.length
+      ? `Blog generation failed: ${failures.join('; ')}. Try again later.`
+      : 'No blog generation provider is configured.',
   })
 }

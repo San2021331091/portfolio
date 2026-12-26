@@ -3,6 +3,7 @@ import { getPublishedBlogs, publishBlog } from './blog-store'
 
 interface DailyBlogScheduleConfig {
   openRouterApiKey: string
+  groqApiKey?: string
   blogsStorageFile: string
   blogGenerationTimezone: string
 }
@@ -27,7 +28,7 @@ export async function runDailyBlogGeneration(config: DailyBlogScheduleConfig): P
     const topic = existingPosts.length
       ? `Write a new daily article based on the listed skills. Avoid repeating these existing titles: ${existingPosts.slice(0, 10).map(post => post.title).join('; ')}`
       : ''
-    const draft = await generateSkillBlogDraft(config.openRouterApiKey, topic)
+    const draft = await generateSkillBlogDraft(config.openRouterApiKey, topic, config.groqApiKey ?? '')
     const post = await publishBlog(config.blogsStorageFile, draft)
     console.info(`Daily AI blog post published: ${post.slug}`)
   })()

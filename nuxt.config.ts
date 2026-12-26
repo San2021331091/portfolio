@@ -25,6 +25,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     openRouterApiKey: process.env.NUXT_OPENROUTER_API_KEY || process.env.NUXT_OPEN_ROUTER_API_KEY || '',
+    groqApiKey: process.env.NUXT_GROQ_API_KEY || process.env.GROQ_API_KEY || '',
     blogsStorageFile: process.env.NUXT_BLOGS_STORAGE_FILE || '',
     public: {
       EMAILJS_SERVICE_ID: process.env.NUXT_EMAILJS_SERVICE_ID,

@@ -10,12 +10,12 @@ export default defineEventHandler(async (event) => {
   const currentPosts = await getPublishedBlogs(config.blogsStorageFile)
   if (currentPosts.length >= minimumGeneratedPosts) return getBlogList(config.blogsStorageFile)
 
-  if (!config.openRouterApiKey) {
-    console.warn('OpenRouter generation skipped: NUXT_OPENROUTER_API_KEY is not configured.')
+  if (!config.openRouterApiKey && !config.groqApiKey) {
+    console.warn('Blog generation skipped: neither NUXT_OPENROUTER_API_KEY nor NUXT_GROQ_API_KEY is configured.')
     return getBlogList(config.blogsStorageFile)
   }
   if (Date.now() < retryAfter) {
-    console.warn('OpenRouter generation skipped: waiting for the retry cooldown to expire.')
+    console.warn('Blog generation skipped: waiting for the retry cooldown to expire.')
     return getBlogList(config.blogsStorageFile)
   }
 
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
           const topic = generatedPosts.length
             ? `Write a distinctly different article. Avoid repeating these existing titles: ${generatedPosts.map(post => post.title).join('; ')}`
             : ''
-          const draft = await generateSkillBlogDraft(config.openRouterApiKey, topic)
+          const draft = await generateSkillBlogDraft(config.openRouterApiKey, topic, config.groqApiKey)
           await publishBlog(config.blogsStorageFile, draft)
           generatedPosts = await getPublishedBlogs(config.blogsStorageFile)
         }
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
           statusMessage?: string
           response?: { status?: number }
         }
-        console.warn('OpenRouter blog generation failed; using public/blogs.json.', {
+        console.warn('Blog generation failed; using public/blogs.json.', {
           statusCode: failure.response?.status ?? failure.statusCode,
           statusMessage: failure.statusMessage,
         })
