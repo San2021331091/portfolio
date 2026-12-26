@@ -98,8 +98,10 @@ export async function getPublishedBlogs(storageFile: string): Promise<Blog[]> {
     .sort((first, second) => second.date.localeCompare(first.date))
 }
 
-export async function getDefaultBlogs(): Promise<Blog[]> {
-  return defaultBlogData as Blog[]
+export async function getDefaultBlogs(): Promise<PublishedBlog[]> {
+  return (defaultBlogData as PublishedBlog[])
+    .filter(blog => typeof blog.contentMarkdown === 'string' && blog.contentMarkdown.length > 0)
+    .map(blog => ({ ...blog, hasArticle: true as const }))
 }
 
 export async function getBlogList(storageFile: string): Promise<Blog[]> {
@@ -108,15 +110,22 @@ export async function getBlogList(storageFile: string): Promise<Blog[]> {
     getDefaultBlogs(),
   ])
   const publishedSlugs = new Set(publishedBlogs.map(blog => blog.slug))
+  const defaultSummaries = defaultBlogs
+    .filter(blog => !publishedSlugs.has(blog.slug))
+    .map(({ contentMarkdown: _contentMarkdown, ...blog }) => blog)
 
-  return [...publishedBlogs, ...defaultBlogs.filter(blog => !publishedSlugs.has(blog.slug))]
+  return [...publishedBlogs, ...defaultSummaries]
     .sort((first, second) => second.date.localeCompare(first.date))
 }
 
 export async function getPublishedBlog(storageFile: string, slug: string): Promise<PublishedBlog | undefined> {
-  if (usesVercelBlob()) return readBlobBlog(`${blobPrefix}${slug}.json`)
-  const blogs = await readLocalBlogs(storageFile)
-  return blogs.find(blog => blog.slug === slug)
+  const stored = usesVercelBlob()
+    ? await readBlobBlog(`${blobPrefix}${slug}.json`)
+    : (await readLocalBlogs(storageFile)).find(blog => blog.slug === slug)
+  if (stored) return stored
+
+  const defaultBlogs = await getDefaultBlogs()
+  return defaultBlogs.find(blog => blog.slug === slug)
 }
 
 export function publishBlog(storageFile: string, input: NewPublishedBlog): Promise<PublishedBlog> {

@@ -4,48 +4,62 @@
     "excerpt": "Explore how to build performant mobile apps using React Native and the Expo ecosystem.",
     "date": "2025-07-15",
     "readTime": "5 min",
-    "slug": "react-native-cross-platform-app"
+    "slug": "react-native-cross-platform-app",
+    "hasArticle": true,
+    "contentMarkdown": "## Why React Native\n\nBuilding the same app twice, once for Android and once for iOS, doubles the work for a small team. React Native lets you write one JavaScript or TypeScript codebase and ship to both platforms, while still rendering real native UI components instead of a web view. With Expo on top, setup, builds, and over-the-air updates become much simpler.\n\n## Getting started with Expo\n\nCreate a project with `npx create-expo-app`, then run it on a real device through Expo Go or a development build. File-based routing with Expo Router keeps navigation predictable: every file in the `app` folder becomes a screen, and layouts handle shared headers and tab bars.\n\n## Performance basics\n\n- Use `FlatList` or `FlashList` for long lists so rows are recycled.\n- Keep images sized for the device and cache them.\n- Move heavy work off the JS thread and avoid re-rendering whole screens with small state changes.\n- Prefer Reanimated for gestures and animations so they run on the UI thread.\n\n## Native modules\n\nWhen JavaScript is not enough, Expo modules and config plugins let you add native code without ejecting into a fully manual setup. Camera, notifications, maps, and payments all have mature libraries.\n\n## Conclusion\n\nReact Native with Expo is a practical default for cross-platform apps: one codebase, native performance for most screens, and a fast development loop. Reach for fully native code only when a feature truly needs it."
   },
   {
     "title": "Crafting Desktop UIs with JavaFX",
     "excerpt": "Learn how JavaFX can be used to create elegant and interactive desktop applications with ease.",
     "date": "2025-07-12",
     "readTime": "6 min",
-    "slug": "desktop-ui-javafx"
+    "slug": "desktop-ui-javafx",
+    "hasArticle": true,
+    "contentMarkdown": "## JavaFX in 2025\n\nJavaFX is still a solid choice for desktop applications in the Java ecosystem. It offers a retained-mode scene graph, CSS styling, FXML for declarative layouts, and good tooling through Scene Builder. For internal tools, dashboards, and data-heavy screens, it remains productive.\n\n## Structuring a JavaFX app\n\nA clean structure separates concerns:\n\n- **FXML files** describe layout only.\n- **Controllers** handle events and bind data.\n- **Models and services** hold business logic and database access, for example JDBC against PostgreSQL.\n- **CSS** keeps the visual theme in one place, so screens stay consistent.\n\n## Styling with CSS\n\nJavaFX CSS supports selectors, pseudo-classes like `:hover`, and properties for backgrounds, borders, and effects. Rounded cards, soft shadows, and a small color palette go a long way toward a modern look without custom controls.\n\n## Threading rules\n\nNever block the JavaFX Application Thread with network or database calls. Use `Task` or a background executor, then update the UI through `Platform.runLater` or by binding to observable properties.\n\n## Conclusion\n\nWith FXML, CSS, and disciplined threading, JavaFX apps can look modern and stay maintainable. It is a good fit when your backend or team already lives in Java."
   },
   {
     "title": "Capacitor + Vue: Bridging Web and Native Apps",
     "excerpt": "An introduction to building hybrid mobile apps with Capacitor and Vue 3, and deploying to Android/iOS.",
     "date": "2025-07-10",
     "readTime": "4 min",
-    "slug": "capacitor-vue-hybrid-apps"
+    "slug": "capacitor-vue-hybrid-apps",
+    "hasArticle": true,
+    "contentMarkdown": "## What Capacitor does\n\nCapacitor wraps a web app in a native shell and exposes device features through plugins. Unlike older hybrid tools, it embraces modern web standards and lets you drop down to native Swift or Kotlin whenever a plugin is not enough.\n\n## Vue plus Capacitor workflow\n\nBuild your Vue app with Vite as usual, then sync the output into the native projects:\n\n```bash\nnpm run build\nnpx cap sync\nnpx cap open android\n```\n\nThe same codebase runs in the browser for development and inside the app for production, which keeps iteration fast.\n\n## Plugins worth knowing\n\n- **Camera and Filesystem** for media capture and storage\n- **Push Notifications** for engagement\n- **Preferences** for lightweight local storage\n- **App and Browser** for lifecycle events and external links\n\n## Performance tips\n\nKeep the bundle small with route-level code splitting, avoid heavy animations on low-end devices, and test on real hardware early. Most perceived slowness in hybrid apps comes from unoptimized web code, not the shell.\n\n## Conclusion\n\nFor content-driven apps, dashboards, and MVPs, Vue with Capacitor is a pragmatic path to both app stores from one codebase, with an escape hatch to native code when needed."
   },
   {
     "title": "Building Dynamic Sites with Nuxt 4",
     "excerpt": "Nuxt 4 introduces new ways to streamline SSR and full-stack development in the Vue ecosystem.",
     "date": "2025-07-08",
     "readTime": "5 min",
-    "slug": "nuxt-4-dynamic-sites"
+    "slug": "nuxt-4-dynamic-sites",
+    "hasArticle": true,
+    "contentMarkdown": "## Why Nuxt 4\n\nNuxt 4 builds on Vue 3 and Vite with a clear project structure, server routes through Nitro, and first-class TypeScript. It is a strong fit for sites that need SEO-friendly server rendering plus dynamic, app-like pages.\n\n## Rendering modes\n\nNuxt lets you mix strategies per route:\n\n- **SSR** for pages that must render on the server, like articles and product pages.\n- **SSG** for static marketing pages generated at build time.\n- **SPA mode** for dashboards behind a login.\n- **ISR-style caching** through Nitro route rules for content that changes occasionally.\n\n## Server routes\n\nThe `server/api` folder turns into API endpoints automatically. You can read from a database, call external services, or generate content on a schedule, all in the same repository as the frontend. Runtime config keeps secrets on the server and out of the client bundle.\n\n## Data fetching\n\n`useFetch` and `useAsyncData` handle SSR-aware fetching, caching, and hydration. Keyed requests avoid duplicate calls when components mount on both server and client.\n\n## Conclusion\n\nNuxt 4 gives a single, coherent stack for dynamic sites: Vue on the front, Nitro on the back, and flexible rendering per page. For portfolio sites, blogs, and small products, it is hard to beat."
   },
   {
     "title": "Next.js App Router Explained",
     "excerpt": "Master the new App Router architecture in Next.js and learn how to build modern full-stack apps.",
     "date": "2025-07-06",
     "readTime": "7 min",
-    "slug": "nextjs-app-router"
+    "slug": "nextjs-app-router",
+    "hasArticle": true,
+    "contentMarkdown": "## The App Router mental model\n\nThe Next.js App Router organizes routes as folders, where `page.tsx` defines a screen and `layout.tsx` wraps shared UI. Components are Server Components by default, which means data fetching happens close to the database and less JavaScript ships to the browser.\n\n## Server and Client Components\n\nUse Server Components for fetching and rendering content. Add `'use client'` only where you need interactivity: state, effects, event handlers, or browser APIs. Keeping the client boundary small is the main performance lever in the App Router.\n\n## Data fetching and caching\n\n`fetch` requests can be cached, revalidated on a timer, or tagged for on-demand invalidation. Combined with `generateStaticParams`, dynamic routes like blog posts can be pre-rendered and still update when content changes.\n\n## Loading and error states\n\nSpecial files make UX states declarative:\n\n- `loading.tsx` shows instant skeletons while a route streams in.\n- `error.tsx` catches failures per segment.\n- `not-found.tsx` handles missing resources cleanly.\n\n## Conclusion\n\nThe App Router rewards thinking in segments: layouts, loading states, and data boundaries per folder. Once that clicks, building fast, SEO-friendly React apps becomes much more systematic."
   },
   {
     "title": "Vue.js 3 Composition API in Practice",
     "excerpt": "A practical guide to using Vue 3’s Composition API to organize and scale your components.",
     "date": "2025-07-04",
     "readTime": "6 min",
-    "slug": "vue3-composition-api-guide"
+    "slug": "vue3-composition-api-guide",
+    "hasArticle": true,
+    "contentMarkdown": "## Why the Composition API\n\nThe Composition API lets you organize component logic by feature instead of by option type. Related state, computed values, and watchers live together, and reusable logic can be extracted into composables that any component can import.\n\n## The core primitives\n\n- `ref` for reactive values, accessed with `.value` in scripts.\n- `reactive` for objects where property access stays natural.\n- `computed` for derived state that updates automatically.\n- `watch` and `watchEffect` for side effects tied to reactive changes.\n\n```ts\nconst count = ref(0)\nconst doubled = computed(() => count.value * 2)\n```\n\n## Composables\n\nA composable is just a function that uses reactivity and returns state or behavior. Fetching data, tracking window size, or managing a form can each become a small, testable unit shared across pages.\n\n## Script setup\n\n`<script setup>` removes boilerplate: imports are automatically available in the template, and `defineProps` and `defineEmits` declare the component interface with full TypeScript support.\n\n## Conclusion\n\nStart with `ref` and `computed`, extract composables when logic repeats, and keep components focused on rendering. That combination scales from small widgets to large applications."
   },
   {
     "title": "GUI Development in Python with Tkinter",
     "excerpt": "Tkinter is a great way to create lightweight GUIs in Python. Learn how to build your first app.",
     "date": "2025-07-02",
     "readTime": "5 min",
-    "slug": "python-gui-with-tkinter"
+    "slug": "python-gui-with-tkinter",
+    "hasArticle": true,
+    "contentMarkdown": "## Tkinter at a glance\n\nTkinter ships with Python, so a desktop GUI needs no extra installation. It is not the prettiest toolkit by default, but with `ttk` themed widgets and a sensible layout it is perfectly serviceable for utilities, admin tools, and learning projects.\n\n## Layout that scales\n\nUse `grid` for form-like screens and `pack` for simple stacks. Configure row and column weights so widgets resize gracefully instead of clipping when the window changes size.\n\n## A minimal app skeleton\n\n```python\nimport tkinter as tk\nfrom tkinter import ttk\n\nroot = tk.Tk()\nroot.title(\"My App\")\nttk.Label(root, text=\"Hello\").grid(row=0, column=0, padx=12, pady=12)\nttk.Button(root, text=\"Click\", command=lambda: print(\"clicked\")).grid(row=1, column=0)\nroot.mainloop()\n```\n\n## Keeping the UI responsive\n\nLong tasks belong in a thread; update widgets back on the main thread with `after`. Freezing windows almost always come from doing file or network work inside a button handler.\n\n## When to choose something else\n\nFor polished consumer apps, consider PySide or a web-based UI. For quick internal tools and teaching, Tkinter's zero-install simplicity wins.\n\n## Conclusion\n\nTkinter rewards small, well-structured programs: themed widgets, weighted grids, and background work kept off the event loop."
   }
 ]
