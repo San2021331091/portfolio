@@ -73,21 +73,6 @@
             </div>
           </div>
         </TiltCard>
-
-        <div class="glass floaty absolute -left-4 top-8 hidden items-center gap-2.5 rounded-2xl px-4 py-3 shadow-xl shadow-black/30 sm:flex" aria-hidden="true">
-          <DevicePhoneMobileIcon class="h-6 w-6 text-sky-300" />
-          <div class="text-xs leading-tight">
-            <p class="font-semibold text-white">Mobile Apps</p>
-            <p class="text-slate-400">Flutter · React Native</p>
-          </div>
-        </div>
-        <div class="glass floaty-slow absolute -right-3 bottom-16 hidden items-center gap-2.5 rounded-2xl px-4 py-3 shadow-xl shadow-black/30 sm:flex" aria-hidden="true">
-          <CpuChipIcon class="h-6 w-6 text-fuchsia-300" />
-          <div class="text-xs leading-tight">
-            <p class="font-semibold text-white">AI Products</p>
-            <p class="text-slate-400">ML · LLM · RAG</p>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -103,7 +88,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   ArrowTopRightOnSquareIcon, ArrowUpRightIcon, CodeBracketIcon,
-  CpuChipIcon, DevicePhoneMobileIcon, SparklesIcon,
+  SparklesIcon,
 } from '@heroicons/vue/24/outline'
 import ThreeHero from '~/components/ThreeHero.client.vue'
 import TiltCard from '~/components/TiltCard.vue'
