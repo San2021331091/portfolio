@@ -42,12 +42,14 @@ const KNOWN_CATEGORIES: Record<number, ProjectCategory[]> = {
   33: ['app'], // Jungle Runner
   34: ['app'], // Nexo
   35: ['website'], // Edu-Pilot
-  36: ['app'], // Qynora
+  36: ['app', 'machine-learning'], // Qynora
   37: ['machine-learning'], // DocuSchema AI
   38: ['machine-learning'], // DocuMind
   39: ['machine-learning'], // Tool-Calling Research Agent
   40: ['website', 'machine-learning'], // AuroraBot
   41: ['app'], // Temple Escape: Lost Relic
+  42: ['app'], // Fruit Market - JavaFX Desktop App
+  43: ['website'], // Journal Management System
 }
 
 const APP_TECH = [
