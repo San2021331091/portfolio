@@ -125,12 +125,6 @@ const education = [
 
 const experience = [
   {
-    period: 'Dec 2026 — Present',
-    role: 'Data Science and Analytics Intern',
-    company: 'Logicveda Technologies',
-    detail: 'Applying Python, statistical analysis and machine-learning workflows to practical data problems.',
-  },
-  {
     period: 'Nov 2026 — Dec 2026',
     role: 'Python & Generative AI Intern (LangChain)',
     company: 'Datheon',
