@@ -25,7 +25,7 @@
 
           <div class="flex flex-grow flex-col p-6">
             <h3 class="font-display text-lg font-semibold leading-snug">{{ project?.title }}</h3>
-            <p class="mb-5 mt-2 line-clamp-3 text-sm leading-6 text-slate-400">{{ project?.description }}</p>
+            <p class="mb-5 mt-2 text-sm leading-6 text-slate-400">{{ project?.description }}</p>
 
             <div class="mb-6 flex flex-wrap gap-1.5">
               <span
