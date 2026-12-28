@@ -98,6 +98,16 @@ export async function getPublishedBlogs(storageFile: string): Promise<Blog[]> {
     .sort((first, second) => second.date.localeCompare(first.date))
 }
 
+function slugifyTitle(title: string): string {
+  return title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80)
+}
+
 export async function getDefaultBlogs(): Promise<PublishedBlog[]> {
   return (defaultBlogData as PublishedBlog[])
     .filter(blog => typeof blog.contentMarkdown === 'string' && blog.contentMarkdown.length > 0)
@@ -110,8 +120,9 @@ export async function getBlogList(storageFile: string): Promise<Blog[]> {
     getDefaultBlogs(),
   ])
   const publishedSlugs = new Set(publishedBlogs.map(blog => blog.slug))
+  const publishedTitles = new Set(publishedBlogs.map(blog => slugifyTitle(blog.title)))
   const defaultSummaries = defaultBlogs
-    .filter(blog => !publishedSlugs.has(blog.slug))
+    .filter(blog => !publishedSlugs.has(blog.slug) && !publishedTitles.has(slugifyTitle(blog.title)))
     .map(({ contentMarkdown: _contentMarkdown, ...blog }) => blog)
 
   return [...publishedBlogs, ...defaultSummaries]
@@ -124,8 +135,12 @@ export async function getPublishedBlog(storageFile: string, slug: string): Promi
     : (await readLocalBlogs(storageFile)).find(blog => blog.slug === slug)
   if (stored) return stored
 
+  // Default posts live in public/blogs.json, not blob/local storage.
+  // Match the stored slug or the title-derived slug publishBlog would
+  // generate, so links using either form open the article.
   const defaultBlogs = await getDefaultBlogs()
-  return defaultBlogs.find(blog => blog.slug === slug)
+  return defaultBlogs.find(blog =>
+    blog.slug === slug || slugifyTitle(blog.title) === slug)
 }
 
 export function publishBlog(storageFile: string, input: NewPublishedBlog): Promise<PublishedBlog> {
